@@ -114,7 +114,8 @@ const NAMES = ['Original', 'Classic B&W', 'Sepia', 'Cinematic Teal', 'Golden Hou
   let st = await stopAt(2); await drag(st[0], st[1], st[0] + 12, st[1]);
   const moved = (await gm()).pos;
   L.ok(moved > 59, 'dragged along, it moves ' + moved);
-  st = await stopAt(2); await drag(st[0], st[1], st[0], st[1] + 90);
+  // (up, off the bar: the bar may be at the window's foot, and past the window Firefox stops the drag)
+  st = await stopAt(2); await drag(st[0], st[1], st[0], st[1] - 90);
   L.ok((await gm()).stops === 4, 'dragged off the bar, it’s taken away');
   // a diamond moves where its two colours meet
   const gb0 = (await gm()).gb;

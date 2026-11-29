@@ -54,6 +54,8 @@ function use(opts = {}) {
   return {
     chromium: {
       launch: async (o) => {
+        // (Firefox with a screen, for WebGL where there's no graphics chip: PAINT_HEADED=1 under xvfb-run)
+        if (ENGINE === 'firefox') o = Object.assign({ firefoxUserPrefs: { 'webgl.force-enabled': true } }, o, process.env.PAINT_HEADED ? { headless: false } : {});
         const b = await pw[ENGINE].launch(o);
         const newContext = b.newContext.bind(b), newPage = b.newPage.bind(b);
         b.newContext = async (o2) => { const c = await newContext(fix(o2)); await prepare(c, opts); return wrapContext(c, opts); };
