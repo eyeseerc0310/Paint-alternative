@@ -47,14 +47,17 @@ function wrapContext(ctx, opts) {
   return ctx;
 }
 // chromium, as playwright's, with launch() giving a browser whose pages go to PAINT_URL
+// (PAINT_BROWSER=firefox runs the same tests in Firefox; it has no isMobile)
+const ENGINE = process.env.PAINT_BROWSER === 'firefox' ? 'firefox' : 'chromium';
+const fix = o => { if (ENGINE === 'firefox' && o && 'isMobile' in o) { o = Object.assign({}, o); delete o.isMobile; } return o; };
 function use(opts = {}) {
   return {
     chromium: {
       launch: async (o) => {
-        const b = await pw.chromium.launch(o);
+        const b = await pw[ENGINE].launch(o);
         const newContext = b.newContext.bind(b), newPage = b.newPage.bind(b);
-        b.newContext = async (o2) => { const c = await newContext(o2); await prepare(c, opts); return wrapContext(c, opts); };
-        b.newPage = async (o2) => { const p = await newPage(o2); await prepare(p, opts); return wrapPage(p, opts); };
+        b.newContext = async (o2) => { const c = await newContext(fix(o2)); await prepare(c, opts); return wrapContext(c, opts); };
+        b.newPage = async (o2) => { const p = await newPage(fix(o2)); await prepare(p, opts); return wrapPage(p, opts); };
         return b;
       }
     }
